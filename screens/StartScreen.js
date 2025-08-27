@@ -7,42 +7,47 @@ import {
   Image,
   TouchableOpacity,
   SafeAreaView,
+  BackHandler,
+  Platform,
   StatusBar,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { useGameStore } from "../components/gameStore";
 
-// фон-полоски (добавь в проект в ../assets/)
-const stripesTop = require("../assets/fon1.png"); // верхний блок полос
-const stripesBottom = require("../assets/fon2.png"); // диагональный низ
+// фон-полоски
+const stripesTop = require("../assets/fon1.png");
+const stripesBottom = require("../assets/fon2.png");
 
 // иконки
 const coinIcon = require("../assets/coin.png");
 const bookIcon = require("../assets/book.png");
 const logo = require("../assets/logo.png");
 
-export default function StartScreen({ coins = 0, books = 0, onPlay, onExit }) {
+export default function StartScreen({ navigation }) {
+  // читаем из стора
+  const store = useGameStore();
+  const coins = store?.coins ?? 0;
+  // приоритет: rareBooks -> redBooks -> books
+  const books =
+    (store?.rareBooks ?? store?.redBooks ?? store?.books) ?? 0;
+
+  const goPlay = () => navigation.navigate("BalloonGame");
+  const exitApp = () => {
+    if (Platform.OS === "android") BackHandler.exitApp();
+  };
+
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="light-content" />
 
-      {/* ДВЕ КАРТИНКИ С ПОЛОСКАМИ */}
-      <Image
-        source={stripesTop}
-        style={styles.stripesTop}
-        resizeMode="cover"
-        pointerEvents="none"
-      />
-      <Image
-        source={stripesBottom}
-        style={styles.stripesBottom}
-        resizeMode="cover"
-        pointerEvents="none"
-      />
+      {/* Полоски */}
+      <Image source={stripesTop} style={styles.stripesTop} resizeMode="cover" pointerEvents="none" />
+      <Image source={stripesBottom} style={styles.stripesBottom} resizeMode="cover" pointerEvents="none" />
 
       {/* Логотип */}
       <Image source={logo} style={styles.logo} resizeMode="contain" />
 
-      {/* Статусы */}
+      {/* HUD (баланс из стора) */}
       <View style={styles.statusPill}>
         <View style={styles.statItem}>
           <Image source={coinIcon} style={styles.iconCoin} />
@@ -57,7 +62,7 @@ export default function StartScreen({ coins = 0, books = 0, onPlay, onExit }) {
 
       {/* Кнопки */}
       <View style={styles.buttons}>
-        <TouchableOpacity activeOpacity={0.9} onPress={onPlay}>
+        <TouchableOpacity activeOpacity={0.9} onPress={goPlay}>
           <LinearGradient
             colors={["#4fc3ff", "#1591ff"]}
             start={{ x: 0, y: 0 }}
@@ -68,7 +73,7 @@ export default function StartScreen({ coins = 0, books = 0, onPlay, onExit }) {
           </LinearGradient>
         </TouchableOpacity>
 
-        <TouchableOpacity activeOpacity={0.9} onPress={onExit}>
+        <TouchableOpacity activeOpacity={0.9} onPress={exitApp}>
           <LinearGradient
             colors={["#148a53", "#0f6d42"]}
             start={{ x: 0, y: 0 }}
@@ -79,8 +84,6 @@ export default function StartScreen({ coins = 0, books = 0, onPlay, onExit }) {
           </LinearGradient>
         </TouchableOpacity>
       </View>
-
-      <Text style={styles.footer}>Getsbet</Text>
     </SafeAreaView>
   );
 }
@@ -88,26 +91,23 @@ export default function StartScreen({ coins = 0, books = 0, onPlay, onExit }) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: "#005032", // зелёный фон (как просили — однородный)
+    backgroundColor: "#005032",
     alignItems: "center",
   },
-
-  /* --- ПОЛОСКИ-КАРТИНКИ --- */
   stripesTop: {
     position: "absolute",
     top: 0,
     left: 0,
     width: "100%",
-    height: "34%", // верхняя треть экрана
+    height: "34%",
   },
   stripesBottom: {
     position: "absolute",
-    top: "17%",   // подвинь при необходимости
+    top: "17%",
     right: 0,
     width: "100%",
-    height: "40%", // нижняя диагональная кромка
+    height: "40%",
   },
-
   logo: {
     marginTop: 50,
     width: "78%",
@@ -129,11 +129,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   statText: {
-  color: "#ffffff",
-  fontSize: 20,
-
-  fontWeight: "700",
-},
+    color: "#ffffff",
+    fontSize: 20,
+    fontWeight: "700",
+  },
   iconCoin: {
     width: 60,
     height: 60,
@@ -151,11 +150,13 @@ const styles = StyleSheet.create({
     height: 28,
     backgroundColor: "rgba(255,255,255,0.2)",
   },
-
   buttons: {
-    flex: 1,
-    justifyContent: "center",
+    position: "absolute",
+    top: "60%",
+    left: 0,
+    right: 0,
     alignItems: "center",
+    transform: [{ translateY: -60 }],
   },
   btn: {
     minWidth: 220,

@@ -63,26 +63,26 @@ export default function StartScreen({ navigation }) {
       {/* Кнопки */}
       <View style={styles.buttons}>
         <TouchableOpacity activeOpacity={0.9} onPress={goPlay}>
-          <LinearGradient
-            colors={["#4fc3ff", "#1591ff"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.btn, styles.btnPrimaryShadow]}
-          >
-            <Text style={styles.btnPrimaryText}>PLAY</Text>
-          </LinearGradient>
-        </TouchableOpacity>
+  <LinearGradient
+    colors={["#4fc3ff", "#1591ff"]}
+    start={{ x: 0, y: 0 }}
+    end={{ x: 1, y: 1 }}
+    style={[styles.btn, styles.btnPlay, styles.btnPrimaryShadow]}
+  >
+    <Text style={styles.btnPrimaryText}>PLAY</Text>
+  </LinearGradient>
+</TouchableOpacity>
 
-        <TouchableOpacity activeOpacity={0.9} onPress={exitApp}>
-          <LinearGradient
-            colors={["#148a53", "#0f6d42"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.btn, styles.btnSecondaryShadow, { marginTop: 20 }]}
-          >
-            <Text style={styles.btnSecondaryText}>EXIT</Text>
-          </LinearGradient>
-        </TouchableOpacity>
+<TouchableOpacity activeOpacity={0.9} onPress={exitApp}>
+  <LinearGradient
+    colors={["#148a53", "#0f6d42"]}
+    start={{ x: 0, y: 0 }}
+    end={{ x: 1, y: 1 }}
+    style={[styles.btn, styles.btnSecondaryShadow, { marginTop: 20 }]}
+  >
+    <Text style={styles.btnSecondaryText}>EXIT</Text>
+  </LinearGradient>
+</TouchableOpacity>
       </View>
     </SafeAreaView>
   );
@@ -159,13 +159,17 @@ const styles = StyleSheet.create({
     transform: [{ translateY: -60 }],
   },
   btn: {
-    minWidth: 220,
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  minWidth: 220,
+  borderRadius: 12,
+  paddingVertical: 14,
+  paddingHorizontal: 20,
+  alignItems: "center",
+  justifyContent: "center",
+},
+btnPlay: {
+  minWidth: 280,      // шире
+  paddingVertical: 20 // выше
+},
   btnPrimaryText: {
     color: "#ffffff",
     fontSize: 18,
